@@ -18,9 +18,9 @@
 
     A preset covers the rain, text-selection and colour parameters. It stays
     off the operator's own material and machine: Custom Text, Text File and
-    the Font choice (a system font index means something different on every
-    machine), the Seed (which rain, not what kind of rain), and Mix (how much
-    effect is wanted is not part of any look).
+    the Font choice (which fonts there are depends on the machine), the Seed
+    (which rain, not what kind of rain), and Mix (how much effect is wanted is
+    not part of any look).
 */
 
 namespace downpour

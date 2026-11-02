@@ -62,10 +62,13 @@ on macOS and Windows, no CoreText/DirectWrite, and the scan yields the *path* th
 rasteriser needs anyway). Rasterised with vendored **stb_truetype** (public
 domain). **Fallback is per codepoint, not per font** — pick a font with no
 katakana and you get that font for the latin and the hand-drawn bitmap face for
-the katakana, which is what makes "set the font" safe to offer. `GetTextParameter`
-returns the resolved **family name** so the host serialises something portable:
-the dropdown index means a different typeface on a machine with different fonts
-installed.
+the katakana, which is what makes "set the font" safe to offer. The dropdown index
+means a different typeface on a machine with different fonts installed, and I had it
+down here that `GetTextParameter` returned the family name so the host saved
+something portable. It never did: no text parameter carries the name, so up to
+v1.0.11 a picked font travelled as its index alone. Fixed on main 2026-11-02 with
+Knockout's arithmetic (each family's dropdown value made from its name); old
+compositions' positions still open as they did. Harness-checked, not in Resolume.
 
 **Built-in face:** 140 glyphs, 12×12, drawn in `GlyphData.cpp` as ASCII art
 (asciify's `FontData.cpp` convention). Katakana are drawn **unmirrored at their

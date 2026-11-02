@@ -92,9 +92,21 @@ fallback is **per character, not per font**. Choose a font with no katakana and 
 for the latin and the built-in face for the katakana, instead of a grid of empty rectangles.
 
 That matters more than it sounds. A composition stores a font *path*, and the next machine is a
-different rig in a different country. Downpour also writes the resolved **family name** into the
-composition alongside the index, and prefers the name when the two disagree, because names survive
-the trip between machines and dropdown positions don't.
+different rig in a different country.
+
+**Fonts travel by name, from the next release.** The Font list is this machine's fonts, so a
+family's *position* in it means a different font on another computer. Each family in the list
+carries a number made from its name instead, and that number is what Arena saves, so the
+composition finds the same family wherever it's installed. If the next machine hasn't got the
+font, you get the built-in face, and the composition keeps the choice for a machine that has it.
+
+**In v1.0.11 and earlier a picked font is saved as its position.** Nothing saves the family's name
+alongside it, so a family picked from the list comes back on another computer as whatever sits at
+that position there. Those releases have nowhere to type a name: for a composition that's going
+anywhere, point Font File at the font instead, which is saved as a path and finds the font wherever
+it sits at the same path. A composition saved by an older release opens in the next one just as it
+did, the position read the old way, though Arena's list shows nothing picked for it. Pick the font
+again and save, and from then on it travels by name.
 
 The built-in face draws ASCII and half-width katakana only, 140 glyphs, so accented letters such
 as Å, É, Î and Ö draw blank unless you choose a font that has them.
@@ -160,6 +172,12 @@ state. Check you're not on Beat or Bar sync with a wandering BPM.
 
 **Everything shimmers even at low speed.** Mutation is tied to Speed, so this shouldn't happen
 either. If it does, Mutation is high and Speed isn't as low as it looks.
+
+**My font changed on another computer.** The font isn't installed there: you get the built-in
+face, and the composition still holds your choice for a machine that has it. Install the font, or
+choose another. In v1.0.11 and earlier a font picked from the list is saved as its place in the
+list, which holds a different font over there: point Font File at the font and save the
+composition again.
 
 ---
 

@@ -145,7 +145,9 @@ DownpourPlugin::DownpourPlugin( bool overInput_ ) :
 	// The font list is scanned here, once per instance. It has to be declared
 	// in the constructor -- SetParamElementInfo is how a host learns a
 	// dropdown's contents, and dynamic elements need Resolume 7.4.1, which is
-	// a floor this plugin does not otherwise have.
+	// a floor this plugin does not otherwise have. Each family's element
+	// carries FontValue, not its position: a host saves the value, and a
+	// position is a different family on the next rig.
 	//---------------------------------------------------------------------
 	const std::vector< FontFile >& fonts = InstalledFonts();
 	const int fontCount = std::max( 1, static_cast< int >( fonts.size() ) + 1 );
@@ -154,7 +156,7 @@ DownpourPlugin::DownpourPlugin( bool overInput_ ) :
 	SetParamElementInfo( PT_FONT, 0, "Built-in", 0.0f );
 	for( size_t i = 0; i < fonts.size(); ++i )
 		SetParamElementInfo( PT_FONT, static_cast< unsigned int >( i + 1 ), fonts[ i ].family.c_str(),
-		                     static_cast< float >( i + 1 ) );
+		                     FontValue( static_cast< int >( i ) ) );
 
 	SetFileParamInfo( PT_FONT_FILE, "Font File", { "ttf", "otf", "ttc", "otc" }, "" );
 	SetParamInfof( PT_GLYPH_SCALE, "Glyph Size", FF_TYPE_STANDARD );
@@ -281,9 +283,9 @@ FFResult DownpourPlugin::SetFloatParameter( unsigned int index, float value )
 
 	if( index == PT_FONT && value != previous )
 	{
-		// The operator moved the dropdown, so the index wins over the family
-		// name remembered from the composition -- once. See the note on
-		// fontIndexChosen in the header.
+		// The operator moved the dropdown, or a composition set it, so its
+		// value wins over the family this instance last drew with -- once. See
+		// the note on fontIndexChosen in the header.
 		fontIndexChosen = true;
 		contentDirty    = true;
 	}
@@ -506,29 +508,42 @@ void DownpourPlugin::ResolveTypeface()
 	}
 
 	const std::vector< FontFile >& fonts = InstalledFonts();
-	const int index = OptionFromParam( params[ PT_FONT ], static_cast< int >( fonts.size() ) + 1 );
 
-	// Index 0 is the built-in face, which is also where an unresolvable choice
-	// lands rather than leaving the frame blank.
+	// The dropdown holds a family's FontValue, made from its name, and that is
+	// what a host saves (Typeface.h). 0 is the built-in face, which is also
+	// where a family this machine has not got lands rather than leaving the
+	// frame blank. A small value is a position from a composition v1.0.11 or
+	// earlier saved, and opens as it did there.
+	const auto fromDropdown = [ this ] {
+		const long value = std::lround( params[ PT_FONT ] );
+		const int found  = FindFontByValue( params[ PT_FONT ] );
+		if( value > 0 && value < static_cast< long >( kPositionValues ) )
+			diag::info( "the Font list's value " + std::to_string( value )
+			            + " is a place in the list, from an older composition; pick the font again to save it by name" );
+		else if( found < 0 && value != 0 )
+			diag::warn( "the Font list's value " + std::to_string( value ) + " is no font installed here, using the built-in face" );
+		return found;
+	};
+
 	int chosen = -1;
 
 	if( fontIndexChosen )
 	{
-		chosen          = index - 1;
+		chosen          = fromDropdown();
 		fontIndexChosen = false;
 	}
 	else if( !wantedFamily.empty() )
 	{
-		// Restored from a composition. The name is authoritative because the
-		// index means whatever the *saving* machine had installed at that
-		// position, which is very unlikely to be this machine's.
+		// A rebuild for some other reason -- a new Source, a Font File cleared
+		// -- keeps the family this instance last drew with. It is never from a
+		// composition: no text parameter carries it, so a host never saves it.
 		chosen = FindFontByFamily( wantedFamily );
 		if( chosen < 0 )
 			diag::warn( "font '" + wantedFamily + "' is not installed, using the built-in face" );
 	}
 	else
 	{
-		chosen = index - 1;
+		chosen = fromDropdown();
 	}
 
 	if( chosen >= 0 && chosen < static_cast< int >( fonts.size() )

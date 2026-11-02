@@ -17,7 +17,9 @@ handling.
 - The effect variant over a test clip: `./build/dptest --effect --out /tmp/over.png`
 - List parameters: `./build/dptest --list`
 - Look at the glyph atlas: `./build/dptest --atlas /tmp/atlas.png`
-- Set anything by name: `--set "Columns=0.45" --set "Source=2"`
+- Set anything by name: `--set "Columns=0.45" --set "Source=2"`. An option takes
+  its index and is sent that element's value, as a host sends it: Font's values are
+  `FontValue`, made from the family name, not indices.
 
 ## OpenFX build
 - `source/ofx/DownpourOFX.cpp` → `build/Downpour.ofx.bundle` (target `DownpourOFX`,
@@ -39,7 +41,7 @@ handling.
 - Shader vs `Rain.cpp`: `./build/dptest --rain`
 - A document through the atlas and back: `./build/dptest --readback`
 - A glyph larger than its cell drawn whole, not cropped: `./build/dptest --overhang`
-- The face's invariants and where glyphs came from: `./build/dptest --font`
+- The face's invariants, where glyphs came from, and fonts travelling by name: `./build/dptest --font`
 - No dead controls: `python3 tools/sweep.py`
 
 ## Regenerating the built-in texts

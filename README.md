@@ -152,10 +152,22 @@ built-in face for the katakana, instead of a grid of empty rectangles.
 That matters more than it sounds. A composition stores a font *path*, and the
 next machine is a different rig in a different country. A plugin whose picture
 depends on a path that might not resolve needs somewhere to land, and a blank frame
-in front of an audience isn't a good place to land. Downpour also writes the
-resolved **family name** into the composition alongside the index, and prefers the
-name when the two disagree, because names survive the trip between machines and
-dropdown positions don't.
+in front of an audience isn't a good place to land.
+
+**Fonts travel by name, from the next release.** Each family in the Font dropdown
+carries a number made from its name rather than its place in *this* machine's list,
+and that number is what Arena saves, so a composition finds the same family on a rig
+with a different set of fonts. On one without it you get the built-in face, and the
+composition keeps the choice for the next machine that has it. **v1.0.11 and earlier
+save a picked family as its place in the list**, which is a different font on the
+next rig, and the name never went with it, whatever earlier versions of this page
+said. Those releases have nowhere to type a name, so for a composition that's going
+anywhere, point Font File at the font instead: it's saved as a path, and finds the
+font wherever it sits at the same path. A composition saved by an older release
+still opens as it did, its place read the way the old releases read it: names'
+numbers start at 65,536, so a place can't be mistaken for one. Arena's list shows
+nothing picked for it, as for any number none of its entries has; pick the font
+again and save, and from then on it goes by name.
 
 ## Over your footage
 
@@ -218,6 +230,14 @@ to its cell. The fix is checked by `--overhang` below and hasn't been run in
 Resolume. The OpenFX build of v1.0.9 renders as a Fusion tool in DaVinci Resolve
 Studio 21.1 on macOS, and its generator's rain moves there; v1.0.8's failed every
 frame on that page. No other page of Resolve, and no other OpenFX host, has been tried.
+
+**On main, not released yet:** a font picked from the list is saved as a number made
+from its name, not its place in the list (see [Any font](#any-font-and-it-cannot-leave-you-with-a-blank-frame)),
+so it survives a move to a machine with other fonts, and a composition saved by v1.0.11
+or earlier opens as it did. The fix is Knockout's, which came back as the same family
+in Arena 7.28.1 on a Mac with a different set of fonts. Downpour's build of it is
+checked by `dptest --font` only and hasn't been in Resolume.
+
 `tools/verify.sh` runs:
 
 | Check | What it proves |
@@ -225,7 +245,7 @@ frame on that page. No other page of Resolve, and no other OpenFX host, has been
 | `--rain` | The shader's arithmetic against an independent C++ implementation, over ~40,000 cells: every direction, three resolutions, mutation on and off, and a drop that has wrapped. Worst disagreement ~3e-6. |
 | `--readback` | A rendered frame of *Alice* read back character by character out of the pixels and reassembled — **100%**. Covers UTF-8 decode, atlas build, slot mapping, the stream texture and the glyph fetch. |
 | `--overhang` | A lone T at Glyph Size 1.0 reaches past the top of its cell and is drawn whole: 1.6 times its size at 0.75 both ways, top bar and all. Fails against the shader from before #3 was fixed. |
-| `--font` | The drawn face's own invariants, and where every glyph in the atlas came from. |
+| `--font` | The drawn face's own invariants, and where every glyph in the atlas came from. The Font list's values follow each family's name, not its place; a value saved on another machine finds its family or the built-in face, and an older composition's place still picks what it did. Fails with the old position values put back. |
 | `sweep.py` | All 30 controls move the picture. This is the only thing that catches a GLSL uniform whose name does not match the C++, which is silent everywhere else. |
 | `lipo` / `nm` | The macOS bundles are universal and export `plugMain`. |
 

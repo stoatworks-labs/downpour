@@ -25,16 +25,19 @@
 
     ## The portability trap
 
-    A composition stores a parameter *value*, so a font chosen from the dropdown
-    is stored as **an index into a list that is specific to the machine it was
-    chosen on**. Open that composition on a rig with a different set of fonts
-    installed and index 47 is a different typeface.
+    A composition stores a parameter *value*: for a dropdown, the element value
+    of whatever was picked (seen in Knockout, Arena 7.28.1). Up to v1.0.11 those
+    values were **positions in a list that is specific to the machine it was
+    chosen on**, so a composition opened on a rig with a different set of fonts
+    installed drew whatever sat at position 47 there. Nor did a family name
+    travel alongside it: no text parameter ever carried one.
 
-    Downpour handles this by storing the resolved **family name** alongside the
-    index in a text parameter, and preferring the name when the two disagree.
-    Names survive the trip; indices do not. Where even the name is not present
-    on the new machine, the built-in face takes over -- which is the whole
-    reason `Glyphs.cpp` carries one.
+    So each family's element value is now made from its **name** (FontValue,
+    Knockout's arithmetic), and the same family has the same value whatever else
+    is installed. A value below kPositionValues is a position from an older
+    composition and is read as those releases read it. Where the family is not
+    installed on the new machine, the built-in face takes over -- which is the
+    whole reason `Glyphs.cpp` carries one.
 
     ## What lands in the atlas
 
@@ -72,6 +75,31 @@ const std::vector< FontFile >& InstalledFonts();
 /// insensitive, because a name that made the round trip through a composition
 /// file has no guarantee of case.
 int FindFontByFamily( const std::string& family );
+
+/// Font list values below this are positions, as v1.0.11 and earlier saved
+/// them: 0 the built-in face, 1 the first installed font. No name's value is
+/// below it, so an old composition's number cannot be mistaken for a name's.
+constexpr uint32_t kPositionValues = 1u << 16;
+
+/// What the Font list gives installed font `font` as its element value, which
+/// is what a host saves. A position in this machine's list is another family
+/// on the next, so the value comes from the name: the same family gets the
+/// same value whatever else is installed. 0 for -1, the built-in face.
+float FontValue( int font );
+
+/// The installed font whose FontValue is `value`, or -1: the built-in face
+/// (0), or a composition saved with a family this machine has not got. A
+/// value below kPositionValues is read as v1.0.11 read it, as a place in this
+/// machine's list, clamped to its end.
+int FindFontByValue( float value );
+
+/// FontValue's arithmetic for any list of names in list order, exposed for
+/// the harness. Knockout's: FNV-1a over the lowered name folded to 24 bits,
+/// so a float holds it exactly; one that lands below kPositionValues moves up
+/// by it. A name whose value is taken moves up by one, so only two colliding
+/// names depend on order (a few hundred families give a pair about one
+/// machine in 300).
+std::vector< uint32_t > FontValues( const std::vector< std::string >& names );
 
 /// A loaded typeface, or the built-in face if nothing was loaded.
 class Typeface

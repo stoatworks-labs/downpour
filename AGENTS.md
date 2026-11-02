@@ -123,13 +123,24 @@ and `SourcePlugin.cpp` / `EffectPlugin.cpp` are listed **directly** in their own
 `MODULE` targets. Putting either in the shared library would register both
 plugins into both bundles. `tools/verify.sh` checks the export with `nm`.
 
-**A font chosen from the dropdown is stored as an index into a list that is
-specific to the machine it was chosen on.** Open the composition on a rig with a
-different set of fonts and index 47 is a different typeface. `GetTextParameter`
-returns the resolved *family name*, so the host serialises a portable name at no
-cost to the operator, and `ResolveTypeface` prefers it over the index when the
-two disagree — except immediately after the operator moves the dropdown, which is
-what `fontIndexChosen` is for.
+**A font chosen from the dropdown is saved as its element value, so that value
+is made from the family's name.** Arena saves an option as the element value of
+whatever was picked (seen in Knockout, Arena 7.28.1). Up to v1.0.11 those values
+were positions in a list specific to the machine, so index 47 was a different
+typeface on the next rig, and nothing carried the name: no text parameter returns
+`fontFamily`, whatever this note used to say. Each family's element value is now
+`FontValue` (`Typeface.cpp`), Knockout's arithmetic: FNV-1a over the lowered family
+name, folded `((h>>24)^h)&0xFFFFFF` so a float holds it exactly, a taken value
+moving up one. Built-in is 0. **Never change that arithmetic** — every saved
+composition depends on it; Didot must come out 3837474 and Copperplate 10916275, as
+Arena saved them for Knockout, and `dptest --font` checks both. Values below 65536
+(`kPositionValues`) are positions from compositions v1.0.11 and earlier saved, read
+as those releases read them (clamped to the list) with an info line in the log; a
+name whose value would land there moves up by 65536, so the two cannot meet.
+`ResolveTypeface` keeps the family it last drew with across a rebuild for another
+reason (a new Source, Font File cleared), except right after the dropdown changes,
+which is what `fontIndexChosen` is for. dptest's `--set` and cue sheets take an
+option's index and send that element's value, as a host does.
 
 **Font fallback is per codepoint, not per font.** Pick a font with no katakana
 and you get that font for the latin and the built-in face for the katakana. This
@@ -250,7 +261,10 @@ on a moving sequence, on a still and under `--quirks fusion`.
 
 `--font` also asserts the drawn face's own invariants — every row exactly twelve
 cells of `#` or `.`, no codepoint drawn twice. A typo there does not fail to
-compile; it silently shortens a stroke.
+compile; it silently shortens a stroke. It checks the Font list's values follow
+the family names (above): round trip, distinct, exact in a float, a value from
+another machine, an old position, one past the end, a missing family, and `--set`
+sending the element's value. Putting the position values back fails them.
 
 `--overhang` renders a lone T in the built-in face at Glyph Size 0.75 and 1.0 and
 checks that the larger one reaches past the top of its cell, is 1.6 times the
@@ -384,8 +398,8 @@ Custom — judged by comparing values, not by the change reason, so a host
 echoing our own writes cannot un-set the preset.
 
 A preset covers rain, text selection and colour. It stays off Custom Text,
-Text File and the Font choice (a system font index means something different
-on every machine), the Seed, and Mix. Both FFGL plugins share DownpourPlugin,
+Text File and the Font choice (which fonts there are depends on the machine),
+the Seed, and Mix. Both FFGL plugins share DownpourPlugin,
 so the source and the effect get the same dropdown.
 
 Verified by rendering a preset and its hand-set equivalent through the offline

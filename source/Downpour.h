@@ -202,19 +202,18 @@ private:
 	std::string textFilePath;
 	std::string fontFilePath;
 
-	/// The family name of whatever font is actually in use.
+	/// The family name of whatever font is actually in use, for SourceNote and
+	/// for a rebuild that is not about the font.
 	///
-	/// This exists because **a composition stores the dropdown's numeric value,
-	/// and that number means a different font on a machine with a different set
-	/// of fonts installed.** The host serialises whatever GetTextParameter
-	/// returns, so returning the resolved family here puts a portable name in
-	/// the composition file at no cost to the operator, and `ResolveTypeface`
-	/// prefers it over the index when the two disagree.
+	/// It never reaches a composition: no text parameter returns it, so a host
+	/// never saves it. What travels is the dropdown's value, which since the
+	/// release after v1.0.11 is made from the family's name (Typeface.h) --
+	/// before that it was a position in this machine's list.
 	std::string fontFamily;
 
-	/// Set when the operator moves the Font dropdown, so that the index wins
-	/// over the remembered name exactly once -- otherwise the name restored
-	/// from the composition would keep overriding every new choice.
+	/// Set when the Font dropdown changes, by the operator or by a composition
+	/// being opened, so that its value wins over the remembered family exactly
+	/// once -- otherwise the family would keep overriding every new choice.
 	bool fontIndexChosen = false;
 
 	char textReturn[ 4096 ] = { 0 };
