@@ -16,6 +16,8 @@ Falling columns of characters (digital rain, and yes, it does the green katakana
 
 **Video:** [What it does, in 45 seconds](https://www.youtube.com/watch?v=Sdvmpz_GiTo)
 
+The [project page](https://stoatworks-labs.com/software/downpour/) has the downloads, the [user guide](https://stoatworks-labs.com/software/downpour/guide/) and the video.
+
 ![Katakana rain on black](docs/hero.png)
 
 <sub>The default: mirrored half-width katakana, green on black, sixty columns.
