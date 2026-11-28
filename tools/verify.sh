@@ -11,6 +11,9 @@
 #   --rain            does the shader's arithmetic match Rain.cpp
 #   --readback        does a document survive decode, atlas, texture and shader
 #   --overhang        is a glyph larger than its cell drawn whole, not cropped
+#   --alpha           does the source write straight alpha, the way Arena reads it
+#   Arena presets     does presets/arena.json match the factory table, and does
+#                     every XML under presets/arena/ match what it builds
 #   sweep.py          does every control actually reach the picture
 #   lipo              is the macOS build really universal
 #
@@ -164,6 +167,22 @@ step "a glyph larger than its cell is drawn whole"
 # --readback renders at Glyph Size 0.75, where a glyph exactly fills its cell,
 # so it cannot see a glyph cropped to its cell above that (downpour#3).
 check "$BUILD/dptest" --overhang
+
+step "the source writes straight alpha"
+# Arena reads a source's output as straight alpha (1.0.11 and before wrote it
+# premultiplied, and a see-through background halved the rain's brightness).
+check "$BUILD/dptest" --alpha
+
+step "Arena presets match the factory table and their XML"
+check python3 tools/arena_presets_table.py --check
+# The XML is built by the Stoatworks preset kit, which lives in the backend repo
+# and not here. A machine without it skips this half rather than failing.
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [ -f "$KIT" ]; then
+	check python3 "$KIT" build . --check
+else
+	echo "  (no preset kit at $KIT; set ARENA_PRESETS_KIT to check the XML)"
+fi
 
 step "no dead controls"
 check python3 tools/sweep.py --build "$BUILD"

@@ -19,6 +19,7 @@
         --rain            the GPU's cells against Rain.cpp, exactly
         --readback        render a document and read the text back off the frame
         --overhang        a glyph above Glyph Size 0.75 overhangs its cell whole
+        --alpha           the source writes straight alpha, the way Arena reads it
 
     `--rain` and `--readback` are the two that matter, and they check different
     halves. `--rain` compares the shader's arithmetic against the C++ mirror in
@@ -1484,6 +1485,132 @@ int overhangCheck()
 }
 
 //---------------------------------------------------------------------------
+// --alpha
+//
+// Arena reads a source's output as straight alpha and multiplies the colour by
+// alpha itself (measured on 7.29: a flat white at alpha 0.5 came out over black
+// at 64, not 128). The source used to write premultiplied colour, so with
+// Background Alpha down the trail was darkened by its own alpha twice and the
+// rain over another layer came out at about half its brightness.
+//
+// Two things are checked, both on the source and both the way Arena composites:
+//
+//   a flat card   no rain, a white background at alpha 0.5. The pixel has to be
+//                 white at alpha 128: Arena makes 128 of it over black.
+//   the rain      the same moment rendered over an opaque black background and
+//                 with Background Alpha 0. The second, composited over black as
+//                 colour times alpha, has to give the first. Premultiplied
+//                 output fails it on every partly lit pixel.
+//
+// The effect is not checked here: Arena reads an effect's output as
+// premultiplied, which is what it writes.
+//---------------------------------------------------------------------------
+int alphaCheck()
+{
+	const int width  = 960;
+	const int height = 540;
+	int status       = 0;
+
+	DownpourPlugin plugin( false );
+	plugin.SetFloatParameter( PT_BACK_R, 0.0f );
+	plugin.SetFloatParameter( PT_BACK_G, 0.0f );
+	plugin.SetFloatParameter( PT_BACK_B, 0.0f );
+	plugin.SetFloatParameter( PT_TEXT_OPACITY, 1.0f );
+	plugin.Invalidate();
+
+	Target target = makeTarget( width, height, false );
+
+	// The flat card.
+	{
+		plugin.SetFloatParameter( PT_TEXT_OPACITY, 0.0f );
+		plugin.SetFloatParameter( PT_BACK_R, 1.0f );
+		plugin.SetFloatParameter( PT_BACK_G, 1.0f );
+		plugin.SetFloatParameter( PT_BACK_B, 1.0f );
+		plugin.SetFloatParameter( PT_BACK_OPACITY, 0.5f );
+		if( !render( plugin, target, 3.0 ) )
+		{
+			std::fprintf( stderr, "alpha: render failed\n" );
+			releaseTarget( target );
+			return 1;
+		}
+		const std::vector< unsigned char > px = readBytes( target );
+		const size_t mid                      = ( static_cast< size_t >( height / 2 ) * width + width / 2 ) * 4;
+		const int r = px[ mid ], g = px[ mid + 1 ], b = px[ mid + 2 ], a = px[ mid + 3 ];
+		const bool ok = r >= 254 && g >= 254 && b >= 254 && a >= 127 && a <= 128;
+		std::printf( "  %s white background at alpha 0.5, no rain: %d %d %d alpha %d "
+		             "(straight wants 255 255 255 alpha 128; premultiplied would be 128)\n",
+		             ok ? "ok  " : "FAIL", r, g, b, a );
+		if( !ok )
+			status = 1;
+
+		plugin.SetFloatParameter( PT_TEXT_OPACITY, 1.0f );
+		plugin.SetFloatParameter( PT_BACK_R, 0.0f );
+		plugin.SetFloatParameter( PT_BACK_G, 0.0f );
+		plugin.SetFloatParameter( PT_BACK_B, 0.0f );
+	}
+
+	// The rain, at several moments.
+	for( double time : { 3.0, 7.5, 12.0 } )
+	{
+		std::vector< unsigned char > frames[ 2 ];
+		const float opacity[ 2 ] = { 1.0f, 0.0f };
+		for( int i = 0; i < 2; ++i )
+		{
+			plugin.SetFloatParameter( PT_BACK_OPACITY, opacity[ i ] );
+			if( !render( plugin, target, time ) )
+			{
+				std::fprintf( stderr, "alpha: render failed at t=%.1f\n", time );
+				releaseTarget( target );
+				return 1;
+			}
+			frames[ i ] = readBytes( target );
+		}
+
+		int worst      = 0;
+		long partial   = 0;
+		long compared  = 0;
+		double darkest = 1.0;//the rain's brightness over black, relative to the opaque render
+		double litSum = 0.0, compSum = 0.0;
+		for( size_t p = 0; p < frames[ 0 ].size(); p += 4 )
+		{
+			const int alpha = frames[ 1 ][ p + 3 ];
+			if( alpha > 0 && alpha < 255 )
+				++partial;
+			for( int c = 0; c < 3; ++c )
+			{
+				const int opaque = frames[ 0 ][ p + c ];
+				const int over   = static_cast< int >( std::lround( frames[ 1 ][ p + c ] * alpha / 255.0 ) );
+				worst = std::max( worst, std::abs( opaque - over ) );
+				if( opaque > 0 )
+				{
+					++compared;
+					litSum += opaque;
+					compSum += over;
+				}
+			}
+		}
+		if( litSum > 0.0 )
+			darkest = compSum / litSum;
+
+		// A frame with no partly lit pixels would pass whatever the output was.
+		const bool enough = partial >= 1000;
+		const bool ok     = enough && worst <= 2;
+		std::printf( "  %s t=%-4.1f %ld partly see-through pixels; over black, Background Alpha 0 gives the "
+		             "opaque render %.1f%% as bright, worst channel %d level(s) off\n",
+		             ok ? "ok  " : "FAIL", time, partial, 100.0 * darkest, worst );
+		if( !enough )
+			std::printf( "       too few partly see-through pixels to say anything (%ld; wants 1000)\n", partial );
+		if( !ok )
+			status = 1;
+		( void )compared;
+	}
+
+	releaseTarget( target );
+	plugin.DeInitGL();
+	return status;
+}
+
+//---------------------------------------------------------------------------
 // --sequence
 //
 // Renders a run of frames in one process, driving the plugin's own parameters
@@ -1965,6 +2092,7 @@ int main( int argc, char** argv )
 	bool doRain   = false;
 	bool doRead   = false;
 	bool doOver   = false;
+	bool doAlpha  = false;
 	bool doEffect = false;
 	std::string sequenceDir;
 	std::string cueSheet;
@@ -2000,6 +2128,7 @@ int main( int argc, char** argv )
 		else if( arg == "--rain" )   doRain = true;
 		else if( arg == "--readback" ) doRead = true;
 		else if( arg == "--overhang" ) doOver = true;
+		else if( arg == "--alpha" )    doAlpha = true;
 		// Drives the effect bundle's class instead of the source's: same rain,
 		// over a synthetic clip. Mix and the compositing order have no coverage
 		// at all without it, and they are half of what the second bundle is for.
@@ -2016,12 +2145,12 @@ int main( int argc, char** argv )
 	}
 
 	if( outPath.empty() && atlasPath.empty() && sequenceDir.empty() && !doList && !doFont && !doRain && !doRead
-	    && !doOver )
+	    && !doOver && !doAlpha )
 	{
 		std::fprintf( stderr,
 		              "usage: dptest [--out PATH] [--atlas PATH] [--list] [--font] [--rain]\n"
 		              "              [--speed] [--presets]\n"
-		              "              [--readback] [--overhang] [--effect] [--time T] [--width W] [--height H]\n"
+		              "              [--readback] [--overhang] [--alpha] [--effect] [--time T] [--width W] [--height H]\n"
 		              "              [--set Name=value]...\n"
 		              "       dptest --sequence DIR --script CUES [--seconds S] [--fps F]\n"
 		              "              [--effect] [--width W] [--height H]\n" );
@@ -2053,6 +2182,12 @@ int main( int argc, char** argv )
 	{
 		std::printf( "--overhang: a glyph larger than its cell, drawn whole\n" );
 		status |= overhangCheck();
+	}
+
+	if( doAlpha )
+	{
+		std::printf( "--alpha: the source's output, composited the way Arena does it\n" );
+		status |= alphaCheck();
 	}
 
 	if( !sequenceDir.empty() )

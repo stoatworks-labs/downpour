@@ -303,6 +303,11 @@ void main()
 `;
 
 const EFFECT_DEFINE = '#define DOWNPOUR_OVER_INPUT 1\n';
+// The plugin's source writes straight alpha, because that is how Arena reads a
+// source. This page's canvas is premultiplied (createContext in vendor/gl.js),
+// so the page's source program asks the shader for the premultiplied output it
+// always had. The shader text itself stays as it is in source/Shaders.cpp.
+const SOURCE_DEFINE = '#define DOWNPOUR_PREMULTIPLIED_OUT 1\n';
 
 const RAIN = `#version 410 core
 
@@ -677,7 +682,23 @@ void main()
 
 	fragColor = mix( clip, rained, clamp( Mix_, 0.0, 1.0 ) );
 #else
-	fragColor = vec4( textRGB, textAlpha ) + back * ( 1.0 - textAlpha );
+	//Premultiplied up to here, like every sum above. The very last step is not.
+	//Arena reads a *source's* output as straight alpha and multiplies the colour
+	//by alpha itself: on 7.29 a flat white at alpha 0.5 composited over black at
+	//64, not 128, and at alpha 0.25 at 16. So everything partly see-through --
+	//the whole trail, once Background Alpha comes down -- was darkened by its own
+	//alpha a second time, and the rain over another layer came out at about half
+	//its brightness. An effect is read as premultiplied (same test: 128), so the
+	//branch above is right as it stands and only this one changes.
+	//
+	//DOWNPOUR_PREMULTIPLIED_OUT keeps the old output for the browser demo, whose
+	//canvas is premultiplied.
+	vec4 premul = vec4( textRGB, textAlpha ) + back * ( 1.0 - textAlpha );
+#ifdef DOWNPOUR_PREMULTIPLIED_OUT
+	fragColor = premul;
+#else
+	fragColor = premul.a > 0.0 ? vec4( min( premul.rgb / premul.a, vec3( 1.0 ) ), premul.a ) : vec4( 0.0 );
+#endif
 #endif
 }
 `;
@@ -695,7 +716,7 @@ function withDefines(source, defines) {
 //===========================================================================
 
 function createRenderer(gl, quad) {
-  const sourceProgram = new Program(gl, VERTEX, RAIN, 'downpour source');
+  const sourceProgram = new Program(gl, VERTEX, withDefines(RAIN, SOURCE_DEFINE), 'downpour source');
   const effectProgram = new Program(gl, VERTEX, withDefines(RAIN, EFFECT_DEFINE), 'downpour over');
 
   // ---- the atlas --------------------------------------------------------
