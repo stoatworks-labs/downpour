@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Red Pill" uniqueId="DP02" className="SW Downpour Over">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Downpour Over" type="DryWetEffect" uniqueTypeId="DP02" uniqueId="6521900248153" baseType="DryWetEffect">
+    <Params name="Params">
+      <ParamRange name="Opacity" T="DOUBLE" default="1" value="1">
+        <PhaseSourceStatic name="PhaseSourceStatic"/>
+      </ParamRange>
+    </Params>
+    <RenderPass name="SW Downpour Over" type="FFGLEffect" uniqueTypeId="DP02" uniqueId="3621066602739" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamRange name="Speed" T="DOUBLE" default="0.5199999809265137" value="0.52">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Direction" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Columns" T="DOUBLE" default="0.5899999737739563" value="0.59">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Trail" T="DOUBLE" default="0.4300000071525574" value="0.43">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Density" T="DOUBLE" default="0.8500000238418579" value="0.85">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Mutation" T="DOUBLE" default="0.550000011920929" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Fade" T="DOUBLE" default="0.6200000047683716" value="0.62">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Source" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Characters" T="FLOAT" default="1" value="1" storeChoices="0"/>
+        <Param name="Mirror Glyphs" T="BOOL" default="1" value="1"/>
+        <ParamRange name="Glyph Size" T="DOUBLE" default="0.75" value="0.75">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Text" T="DOUBLE" default="0.30000001192092896" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Text_Green" T="DOUBLE" default="1" value="0.25">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Text_Blue" T="DOUBLE" default="0.41999998688697815" value="0.2">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Text Opacity" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Head" T="DOUBLE" default="0.8199999928474426" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Head_Green" T="DOUBLE" default="1" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Head_Blue" T="DOUBLE" default="0.8799999952316284" value="0.6">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Head Boost" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background" T="DOUBLE" default="0" value="0.04">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background_Green" T="DOUBLE" default="0.03999999910593033" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background_Blue" T="DOUBLE" default="0.009999999776482582" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background Alpha" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Glow" T="DOUBLE" default="0.25" value="0.35">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="7" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="DP02"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

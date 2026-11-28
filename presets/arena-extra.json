@@ -1,0 +1,14 @@
+{
+  "SW Downpour": [
+    {
+      "name": "Rain Only",
+      "params": { "Background Alpha": 0.0 }
+    }
+  ],
+  "SW Downpour Over": [
+    {
+      "name": "Rain Over Clip",
+      "params": { "Background Alpha": 0.0 }
+    }
+  ]
+}

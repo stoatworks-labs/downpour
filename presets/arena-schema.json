@@ -1,0 +1,570 @@
+{
+  "SW Downpour": {
+    "uid": "DP01",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5199999809265137
+      },
+      {
+        "name": "Direction",
+        "type": "choice",
+        "options": [
+          "Down",
+          "Up",
+          "Right",
+          "Left"
+        ],
+        "default": "Down",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Columns",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5899999737739563
+      },
+      {
+        "name": "Trail",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4300000071525574
+      },
+      {
+        "name": "Density",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8500000238418579
+      },
+      {
+        "name": "Mutation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.550000011920929
+      },
+      {
+        "name": "Fade",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6200000047683716
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Source",
+        "type": "choice",
+        "options": [
+          "Junk",
+          "Code",
+          "Alice in Wonderland",
+          "Plato - The Cave",
+          "Hamlet III.i",
+          "Descartes - The Cogito",
+          "Custom Text",
+          "Text File"
+        ],
+        "default": "Junk",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Characters",
+        "type": "choice",
+        "options": [
+          "Katakana",
+          "Katakana + Digits",
+          "Digits",
+          "Hex",
+          "Binary",
+          "ASCII",
+          "Latin"
+        ],
+        "default": "Katakana + Digits",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Text File",
+        "type": "unsupported",
+        "valuetype": "ParamFile"
+      },
+      {
+        "name": "Mirror Glyphs",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Font",
+        "type": "kept"
+      },
+      {
+        "name": "Font File",
+        "type": "unsupported",
+        "valuetype": "ParamFile"
+      },
+      {
+        "name": "Glyph Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.75
+      },
+      {
+        "name": "Text",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Text_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Text_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.41999998688697815
+      },
+      {
+        "name": "Text Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Head",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8199999928474426
+      },
+      {
+        "name": "Head_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Head_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8799999952316284
+      },
+      {
+        "name": "Head Boost",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Background",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.03999999910593033
+      },
+      {
+        "name": "Background_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.009999999776482582
+      },
+      {
+        "name": "Background Alpha",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "The Film",
+          "Amber Dump",
+          "Binary Storm",
+          "Code Crawl",
+          "Plato's Cave",
+          "White Rabbit",
+          "Red Pill"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Sync",
+        "type": "kept"
+      },
+      {
+        "name": "Audio",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Level",
+        "type": "kept"
+      }
+    ]
+  },
+  "SW Downpour Over": {
+    "uid": "DP02",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5199999809265137
+      },
+      {
+        "name": "Direction",
+        "type": "choice",
+        "options": [
+          "Down",
+          "Up",
+          "Right",
+          "Left"
+        ],
+        "default": "Down",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Columns",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5899999737739563
+      },
+      {
+        "name": "Trail",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4300000071525574
+      },
+      {
+        "name": "Density",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8500000238418579
+      },
+      {
+        "name": "Mutation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.550000011920929
+      },
+      {
+        "name": "Fade",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6200000047683716
+      },
+      {
+        "name": "Seed",
+        "type": "kept"
+      },
+      {
+        "name": "Source",
+        "type": "choice",
+        "options": [
+          "Junk",
+          "Code",
+          "Alice in Wonderland",
+          "Plato - The Cave",
+          "Hamlet III.i",
+          "Descartes - The Cogito",
+          "Custom Text",
+          "Text File"
+        ],
+        "default": "Junk",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Characters",
+        "type": "choice",
+        "options": [
+          "Katakana",
+          "Katakana + Digits",
+          "Digits",
+          "Hex",
+          "Binary",
+          "ASCII",
+          "Latin"
+        ],
+        "default": "Katakana + Digits",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Text File",
+        "type": "unsupported",
+        "valuetype": "ParamFile"
+      },
+      {
+        "name": "Mirror Glyphs",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Font",
+        "type": "kept"
+      },
+      {
+        "name": "Font File",
+        "type": "unsupported",
+        "valuetype": "ParamFile"
+      },
+      {
+        "name": "Glyph Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.75
+      },
+      {
+        "name": "Text",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Text_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Text_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.41999998688697815
+      },
+      {
+        "name": "Text Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Head",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8199999928474426
+      },
+      {
+        "name": "Head_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Head_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8799999952316284
+      },
+      {
+        "name": "Head Boost",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Background",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Background_Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.03999999910593033
+      },
+      {
+        "name": "Background_Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.009999999776482582
+      },
+      {
+        "name": "Background Alpha",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "The Film",
+          "Amber Dump",
+          "Binary Storm",
+          "Code Crawl",
+          "Plato's Cave",
+          "White Rabbit",
+          "Red Pill"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Sync",
+        "type": "kept"
+      },
+      {
+        "name": "Audio",
+        "type": "kept"
+      },
+      {
+        "name": "Audio Level",
+        "type": "kept"
+      }
+    ]
+  }
+}

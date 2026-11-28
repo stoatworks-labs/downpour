@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "ArenaPresets.h"
 #include "Diag.h"
 #include "Glyphs.h"
 #include "Shaders.h"
@@ -49,6 +50,7 @@ DownpourPlugin::DownpourPlugin( bool overInput_ ) :
 	overInput( overInput_ )
 {
 	diag::init();
+	stoatworks::arena_presets::installBundled( &diag::info );
 
 	// A source takes no input; an effect takes exactly one. Getting this wrong
 	// is not a compile error -- Resolume simply files the plugin under the

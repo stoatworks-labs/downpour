@@ -118,12 +118,22 @@ add_library(downpour_core OBJECT
     source/Shaders.cpp
     source/Downpour.h
     source/Downpour.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(downpour_core PUBLIC source)
 target_link_libraries(downpour_core PUBLIC ffgl::sdk stb_truetype)
 target_compile_definitions(downpour_core PUBLIC DOWNPOUR_VERSION="${PROJECT_VERSION}")
 set_target_properties(downpour_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets: presets/arena/ is compiled in, and the plugin writes it
+# into Resolume's Presets folder on first load. See source/ArenaPresets.h. In
+# the shared core, so both bundles carry the source's AND the effect's presets:
+# whichever loads first installs both, and the other finds them done (one
+# ledger, keyed by DP01).
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(downpour_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" DP01)
 
 # On Windows/Linux the SDK headers we include pull in <GL/glew.h>. The SDK links
 # GLEW privately, so consumers need it too for the include path (and for the
