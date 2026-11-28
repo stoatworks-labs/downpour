@@ -45,16 +45,16 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 ## Download
 
-**[v1.0.11](https://github.com/stoatworks-labs/downpour/releases/tag/v1.0.11)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v1.0.12](https://github.com/stoatworks-labs/downpour/releases/tag/v1.0.12)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`downpour-1.0.11-macos-universal.dmg`](https://github.com/stoatworks-labs/downpour/releases/download/v1.0.11/downpour-1.0.11-macos-universal.dmg) | 715 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`downpour-macos-universal.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-macos-universal.zip) | 639 KB |
-| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`downpour-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-ofx-macos-universal.zip) | 395 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`downpour-1.0.12-macos-universal.dmg`](https://github.com/stoatworks-labs/downpour/releases/download/v1.0.12/downpour-1.0.12-macos-universal.dmg) | 808 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`downpour-macos-universal.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-macos-universal.zip) | 721 KB |
+| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`downpour-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-ofx-macos-universal.zip) | 386 KB |
 
 </details>
 
@@ -63,8 +63,8 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`downpour-1.0.11-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/downpour/releases/download/v1.0.11/downpour-1.0.11-windows-x86_64-setup.exe) | 292 KB |
-| x64 · .zip archive | [`downpour-windows-x86_64.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-windows-x86_64.zip) | 366 KB |
+| x64 · .exe installer | [`downpour-1.0.12-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/downpour/releases/download/v1.0.12/downpour-1.0.12-windows-x86_64-setup.exe) | 336 KB |
+| x64 · .zip archive | [`downpour-windows-x86_64.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-windows-x86_64.zip) | 423 KB |
 | x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`downpour-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-ofx-windows-x86_64.zip) | 134 KB |
 
 </details>
@@ -74,7 +74,7 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`downpour-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-ofx-linux-x86_64.zip) | 836 KB |
+| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`downpour-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/downpour/releases/latest/download/downpour-ofx-linux-x86_64.zip) | 838 KB |
 
 </details>
 
