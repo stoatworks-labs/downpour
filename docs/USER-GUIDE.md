@@ -16,19 +16,23 @@ OpenFX plugin for Resolve, Vegas, Nuke and Natron.
 > mapping, the stream texture and the glyph fetch in one go. All 30 controls demonstrably move the
 > picture.
 >
-> **It's been loaded into Resolume once**, to reproduce a reported bug: v1.0.10 in Resolume
-> Arena 7.27.1 on Windows, where Glyph Size above 0.75 cropped every glyph to its cell
-> ([issue #3](https://github.com/stoatworks-labs/downpour/issues/3)). The fix in v1.0.11, which lets a
-> large glyph overlap its neighbours, is checked offline only and hasn't been run in Resolume. Beyond
-> that one reproduction the Resolume build has only been compiled, rendered and measured offline; the FFGL
-> parameter and clock plumbing is the part no harness here reaches. Try it on a spare layer before
-> you put it in a show.
+> **It's been tested in Resolume Arena:** v1.0.12 in Arena 7.29 on macOS, where all sixteen
+> presets are listed and recall exactly and the source's transparency was measured off the
+> composition, and in Arena 7.27.1 on Windows, on a VM with software rendering, where
+> every control the plugin-bench gate could measure moved the picture and the presets appeared on
+> first launch and recall exactly. It
+> hasn't been run on a Windows graphics driver, on real footage or against a projector. Try it on a
+> spare layer before you put it in a show.
 >
-> It's released at **v1.0.11**, where a glyph larger than its cell (Glyph Size above 0.75) overlaps
-> its neighbours instead of being cropped to its cell. v1.0.10 resolved a font family to its
-> regular face, and v1.0.9's OpenFX build was the first to render on DaVinci Resolve's Fusion page, with the rain falling at the
-> composition's frame rate; v1.0.8's failed every frame there. Only the
-> Fusion page has been tried, not Resolve's Edit or Color page, Vegas, Nuke or Natron.
+> It's released at **v1.0.12**, which adds presets to Resolume's own menu, fixes the source's
+> transparency (with Background Alpha turned down, v1.0.11 and earlier drew the rain over another
+> layer at about a third of its brightness), and saves a font picked from the list by its name, so
+> it survives a move to another machine. v1.0.11 let a glyph larger than its cell overlap its
+> neighbours instead of being cropped ([issue #3](https://github.com/stoatworks-labs/downpour/issues/3)),
+> v1.0.10 resolved a font family to its regular face, and v1.0.9's OpenFX build was the first to
+> render on DaVinci Resolve's Fusion page, with the rain falling at the composition's frame rate;
+> v1.0.8's failed every frame there. Only the Fusion page has been tried, not Resolve's Edit or
+> Color page, Vegas, Nuke or Natron.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
 
@@ -60,6 +64,34 @@ There's no Audio group there, because OFX hosts have no audio analysis.
 | **Downpour Over** | An *effect*. The same rain over the incoming clip, so the controls live on the clip rather than a layer above it. |
 
 Both are the same code with one flag different, which is what stops them drifting apart.
+
+## Presets in Resolume's own menu
+
+Both plugins come with eight presets in Resolume's preset menu, the dropdown at the top of the
+panel. Seven are the factory looks from the plugin's own Preset list, and picking one sets that
+list to match. The eighth is different for each plugin:
+
+| Preset | What it sets |
+| --- | --- |
+| **The Film** | The default: mirrored half-width katakana and digits, green on near-black. |
+| **Amber Dump** | Hex in amber on a brown-black background, like an old terminal's memory dump. |
+| **Binary Storm** | Fine, dense binary in blue, falling fast. |
+| **Code Crawl** | Generated source code crawling right to left in pale cyan. |
+| **Plato's Cave** | The cave passage from the *Republic*, slower and readable, in green. |
+| **White Rabbit** | *Alice* in white, rising instead of falling. |
+| **Red Pill** | The Film's katakana and digits, in red. |
+| **Rain Only** (Downpour) | The default rain with no background, so it falls over whatever is on the layers below. |
+| **Rain Over Clip** (Downpour Over) | The default rain straight over the clip, with no veil. |
+
+There's nothing to install. The first time Arena or Avenue loads the plugin, it writes them into
+`Documents/Resolume Arena/Presets/Sources/SW Downpour/` and
+`Presets/Video Effects/SW Downpour Over/`, before Resolume reads those folders, so they're there on
+the first launch. They're ordinary Resolume presets. A preset leaves the Font, Seed, Mix, tempo
+sync and audio routing as they are, because those belong to your rig, not the look.
+
+Downpour only replaces a preset it wrote and you haven't changed: edit one and yours stays, delete
+one and it stays gone. Delete the whole folder to get them all back. Set the environment variable
+`STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 ---
 
@@ -172,6 +204,10 @@ state. Check you're not on Beat or Bar sync with a wandering BPM.
 
 **Everything shimmers even at low speed.** Mutation is tied to Speed, so this shouldn't happen
 either. If it does, Mutation is high and Speed isn't as low as it looks.
+
+**The rain looks faint over another layer.** That was a bug in v1.0.11 and earlier: with
+Background Alpha turned down, the source's rain came out at about a third of its brightness over
+whatever was below it. Update to v1.0.12. Downpour Over was never affected.
 
 **My font changed on another computer.** The font isn't installed there: you get the built-in
 face, and the composition still holds your choice for a machine that has it. Install the font, or

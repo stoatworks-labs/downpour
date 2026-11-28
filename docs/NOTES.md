@@ -117,6 +117,26 @@ frame before, 0.54 to 0.66 ms at Glyph Size 1.0 and about 0.32 ms at 0.75 after.
 built-in face are by design: the face is ASCII and katakana only. The guide now
 says so.
 
+**Arena presets, and the source's alpha (2026-11-28, v1.0.12).** Added presets for
+Resolume's own menu with the Stoatworks preset kit, which had to learn source presets
+for this: Arena 7.29 saves one as a `GeneratorVideoSource` wrapping an `FFGLGenerator`
+render pass, opened by REST through `source:///video/<name>/<preset>` on a clip. Eight
+for each plugin: the seven factory rows, plus Rain Only and Rain Over Clip with
+Background Alpha 0. The first contact sheet's Rain Only looked see-through and faint,
+and two things were wrong. The kit dropped sources on layer 2 of Arena's example
+composition, which is Add at 50% opacity (the kit now resets the layer). And with
+that fixed the rain was still dim: a flat white background at alpha 0.5, no rain,
+came out over black at 64 and at alpha 0.25 at 16. Arena reads a source's output as
+straight alpha, and the shader wrote premultiplied, so every partly lit pixel was
+multiplied by its alpha twice. The same card through Downpour Over over a clear clip
+came out at 128, and a half-white PNG under a half-black veil at 64, so Arena hands an
+effect premultiplied input and reads it back premultiplied: that path was right. The
+source path now unpremultiplies as its last step (the demo keeps premultiplied, its
+canvas wants it). After it, 128 and 64 in Arena, and `dptest --alpha` composites the
+way Arena does; on the old output it reads 37% of the brightness. Checked in Arena
+7.29 on macOS and in 7.27.1 on win-lab through the plugin-bench gate. Every other
+Stoatworks source that writes premultiplied colour has the same bug.
+
 Traps live in the repo's AGENTS.md — see [agents md convention](https://github.com/stoatworks-labs/fleet-notes/blob/main/notes/reference_agents_md_convention.md) and
 [ffgl sdk bugs](https://github.com/stoatworks-labs/fleet-notes/blob/main/notes/reference_ffgl_sdk_bugs.md). Related: [resolume luma keyer](https://github.com/stoatworks-labs/resolume-luma-keyer/blob/main/docs/NOTES.md) (`resolume-luma-keyer`),
 [old cathode](https://github.com/stoatworks-labs/old-cathode/blob/main/docs/NOTES.md) (`old-cathode`), [porthole](https://github.com/stoatworks-labs/porthole/blob/main/docs/NOTES.md) (`porthole`), [resolume scopes](https://github.com/stoatworks-labs/resolume-scopes/blob/main/docs/NOTES.md) (`resolume-scopes`),

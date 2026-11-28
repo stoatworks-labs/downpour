@@ -124,6 +124,27 @@ with no Gatekeeper step.
 Both are the same code with one flag different, which is what stops them drifting
 apart.
 
+## Presets in Resolume's own menu
+
+Both plugins come with eight presets in Resolume's own preset menu, the dropdown at
+the top of the panel: the seven factory looks from the plugin's Preset list (The
+Film, Amber Dump, Binary Storm, Code Crawl, Plato's Cave, White Rabbit and Red
+Pill), and one each that the list doesn't have:
+
+| Preset | Plugin | What it is |
+| --- | --- | --- |
+| **Rain Only** | Downpour | The default rain with no background, falling over whatever is on the layers below. |
+| **Rain Over Clip** | Downpour Over | The default rain straight over the clip, with no veil. |
+
+There's nothing to install. The first time Arena or Avenue loads the plugin, it
+writes them into `Documents/Resolume Arena/Presets/Sources/SW Downpour/` and
+`Presets/Video Effects/SW Downpour Over/`, before Resolume reads those folders, so
+they're there on the first launch. A preset leaves the Font, Seed, Mix, tempo sync
+and audio routing as they are. Downpour only replaces a preset it wrote and you
+haven't changed: edit one and yours stays, delete one and it stays gone. Delete the
+whole folder to get them all back. Set `STOATWORKS_ARENA_PRESETS=off` to stop it
+writing anything.
+
 ## It reads whatever you give it
 
 The rain doesn't know the difference between an alphabet and a book. Both are a
@@ -225,20 +246,30 @@ what reads as digital rain rather than as a screensaver.
 
 ## Status
 
-Verified offline. The Resolume build has been loaded into Resolume once, to
-reproduce [#3](https://github.com/stoatworks-labs/downpour/issues/3): v1.0.10 in
-Resolume Arena 7.27.1 on Windows, where Glyph Size above 0.75 cropped every glyph
-to its cell. The fix is checked by `--overhang` below and hasn't been run in
-Resolume. The OpenFX build of v1.0.9 renders as a Fusion tool in DaVinci Resolve
-Studio 21.1 on macOS, and its generator's rain moves there; v1.0.8's failed every
-frame on that page. No other page of Resolve, and no other OpenFX host, has been tried.
+**Tested in Resolume Arena** for v1.0.12: Arena 7.29 on macOS, where all sixteen
+presets are listed and recall exactly and the source's transparency was measured off
+the composition, and Arena 7.27.1 on Windows, on a VM with software rendering, through
+the plugin-bench gate: 19 checks passed, none failed, 3 skipped (audio, which the VM
+has no device for, and Mix, which the source never reads). There, too, the sixteen
+presets were written on first launch and recall exactly. Mutation, Text File and Font
+File moved the picture by less than the VM's frame-to-frame noise and were left
+inconclusive rather than passed. The OpenFX build of v1.0.9 renders as a Fusion
+tool in DaVinci Resolve Studio 21.1 on macOS, and its generator's rain moves there;
+v1.0.8's failed every frame on that page. No other page of Resolve, and no other
+OpenFX host, has been tried.
 
-**On main, not released yet:** a font picked from the list is saved as a number made
-from its name, not its place in the list (see [Any font](#any-font-and-it-cannot-leave-you-with-a-blank-frame)),
+**v1.0.12 fixed the source's transparency.** Arena reads a source's output as straight
+alpha and Downpour wrote it premultiplied, so with Background Alpha turned down the
+rain over another layer came out at about a third of its brightness. On Arena 7.29, a
+plain white background at 50% composited over black at 64 before and at 128 now. The
+effect was already right: Arena reads an effect's output as premultiplied.
+
+Also in v1.0.12, a font picked from the list is saved as a number made from its name,
+not its place in the list (see [Any font](#any-font-and-it-cannot-leave-you-with-a-blank-frame)),
 so it survives a move to a machine with other fonts, and a composition saved by v1.0.11
 or earlier opens as it did. The fix is Knockout's, which came back as the same family
 in Arena 7.28.1 on a Mac with a different set of fonts. Downpour's build of it is
-checked by `dptest --font` only and hasn't been in Resolume.
+checked by `dptest --font`; carrying a composition to another machine hasn't been tried.
 
 `tools/verify.sh` runs:
 
@@ -248,11 +279,12 @@ checked by `dptest --font` only and hasn't been in Resolume.
 | `--readback` | A rendered frame of *Alice* read back character by character out of the pixels and reassembled — **100%**. Covers UTF-8 decode, atlas build, slot mapping, the stream texture and the glyph fetch. |
 | `--overhang` | A lone T at Glyph Size 1.0 reaches past the top of its cell and is drawn whole: 1.6 times its size at 0.75 both ways, top bar and all. Fails against the shader from before #3 was fixed. |
 | `--font` | The drawn face's own invariants, and where every glyph in the atlas came from. The Font list's values follow each family's name, not its place; a value saved on another machine finds its family or the built-in face, and an older composition's place still picks what it did. Fails with the old position values put back. |
+| `--alpha` | The source writes straight alpha, the way Arena reads it: a white background at 50% comes out white at alpha 128, and the rain over a clear background, composited over black as Arena does it, matches the rain over an opaque black one to a level. Fails on v1.0.11's output, at 37% of the brightness. |
+| Arena presets | `presets/arena.json` matches the factory table in `source/Presets.h`, and the preset XML matches what the Stoatworks preset kit builds from it (skipped where the kit isn't checked out). In Arena, `arena_presets.py check`: all 16 listed and recalled to the exact values asked for. |
 | `sweep.py` | All 30 controls move the picture. This is the only thing that catches a GLSL uniform whose name does not match the C++, which is silent everywhere else. |
 | `lipo` / `nm` | The macOS bundles are universal and export `plugMain`. |
 
-Apart from that one reproduction, nothing here has been run in Resolume, on real footage,
-or against a projector.
+None of it has been run on real footage or against a projector.
 
 ## Building
 

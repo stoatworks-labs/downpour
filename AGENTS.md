@@ -57,6 +57,20 @@ Three things follow, and all three are the reason it is written this way:
 
 Ordered by how much time they will cost you.
 
+**Arena reads a source's output as straight alpha, and an effect's as
+premultiplied.** Measured on 7.29 with a flat white background and no rain,
+composited over black: through the source, alpha 0.5 came out at 64 and 0.25
+at 16 while it wrote premultiplied colour -- the colour multiplied by alpha a
+second time. Through the effect over a clear clip the same card came out at
+128, and a half-white clip under a half-black veil at 64, which is
+premultiplied in and premultiplied out. So the source path ends by
+unpremultiplying and the effect path does not. Until v1.0.12 the source wrote
+premultiplied, and the rain over another layer, with Background Alpha down,
+was at about a third of its brightness; nothing offline could see it, because
+every check composited the way the shader did. `dptest --alpha` composites the
+way Arena does. The browser demo defines `DOWNPOUR_PREMULTIPLIED_OUT`, because
+a WebGL canvas is premultiplied.
+
 **`FFGLShader` has no integer-vector setter, and using the float one is
 silent.** `Set( const char*, float, float )` against an `ivec2` uniform is a
 `glUniform2f` on an integer uniform — a `GL_INVALID_OPERATION` that leaves the
@@ -272,10 +286,18 @@ size both ways, and still has its top bar. `--readback` cannot see a glyph
 cropped to its cell, because it renders at 0.75, where the glyph exactly fits.
 Against the shader before downpour#3 it fails on every glyph it measures.
 
-**Host verification is Allan's, not an agent's.** Driving the Resolume GUI from a
-session is unreliable. The only time this plugin has been loaded into Resolume
-was to reproduce downpour#3, with the v1.0.10 release in Resolume Arena 7.27.1 on
-Windows. The fix for it has not been run there.
+`--alpha` renders the source over an opaque black background and over a clear
+one at the same moment, composites the second over black as Arena does (colour
+times alpha) and requires the first to within a level, plus a flat white card
+at alpha 0.5 that has to come out white at alpha 128. On v1.0.11's output it
+fails at 37% of the brightness, 64 levels off.
+
+**In Resolume, by REST, never by driving the GUI.** v1.0.12 was checked in
+Arena 7.29 on macOS (`arena_presets.py check` and `shots` from the preset kit,
+and the alpha measured off composition snapshots) and in Arena 7.27.1 on
+win-lab through plugin-bench's gate, with `arena/expect/downpour.json` and a
+text and a font fixture. Before that, the only time it was loaded into Resolume
+was to reproduce downpour#3, with v1.0.10 on Windows.
 
 ---
 
@@ -405,6 +427,45 @@ so the source and the effect get the same dropdown.
 Verified by rendering a preset and its hand-set equivalent through the offline
 harness and `ofxprobe --edit` (which delivers the set as a real user edit,
 with `kOfxActionInstanceChanged`) and comparing byte-for-byte.
+
+## Arena presets
+
+Both plugins carry presets for Resolume's own preset menu, compiled in and
+written into `Documents/Resolume <Edition>/Presets/` by the plugin itself the
+first time Arena or Avenue loads it -- from the constructor, because the SDK
+builds a prototype instance when the plugin loads, before Arena lists its
+presets.
+
+```
+presets/arena.json            generated from source/Presets.h by tools/arena_presets_table.py
+presets/arena-extra.json      the two presets the factory table has not got
+presets/arena-schema.json     what Arena calls each control, harvested from Arena itself
+presets/arena/**.xml          generated, committed, compiled into the shared core
+cmake/ArenaPresets.cmake      turns the XML into a C++ array (vendored)
+source/ArenaPresets.{h,cpp}   writes them out with a ledger (vendored)
+```
+
+The kit lives in `stoatworks-backend/resolume-presets/` -- edit it there and
+re-run its `sync.sh`, never the vendored copies. `arena_presets.py` there
+harvests the schema, builds the XML, and has `check` (every preset listed, and
+adding each one gives the values asked for) and `shots` (a contact sheet
+through Arena's own renderer).
+
+- **One table, two plugins.** Each row of `Presets.h` becomes a preset for the
+  source (`Sources/SW Downpour/`, a `GeneratorVideoSource` wrapping the FFGL
+  generator) and the effect (`Video Effects/SW Downpour Over/`), and sets the
+  plugin's own Preset choice to its name. Change the table, run
+  `tools/arena_presets_table.py` and the kit's `build`; `verify.sh` fails if
+  either is stale.
+- **Both bundles carry both sets** under one ledger keyed `DP01`, because the
+  XML is in `downpour_core`. Whichever bundle loads first writes both folders.
+- **`keep`** is Seed, Font (its options are the machine's own fonts, so a
+  harvest would commit this machine's font list), Mix, Sync and the audio
+  routing. Custom Text, Text File and Font File are text and file controls,
+  which presets never carry.
+- **The example composition's layer 2 is Add at 50%.** A source shot taken
+  there looks see-through whatever the plugin does; the kit's `plain_layer`
+  resets it.
 
 ## Notes
 
